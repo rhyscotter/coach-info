@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Coach Detail</title>
+  <style>
+    :root{
+      --panel:rgba(17,17,17,.88);
+      --border:rgba(255,255,255,.10);
+      --text:#fff;
+      --muted:rgba(255,255,255,.62);
+      --accent:#7B2EFF;
+      --accent2:#B266FF;
+      --clubGlow:rgba(123,46,255,.18);
+      --ok:#19c37d;
+      --danger:#ff4d4f;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:transparent;color:var(--text);font-family:Arial,sans-serif}
+    body{min-height:100vh}
+    .stage{
+      min-height:100vh;padding:22px;
+      background:
+        radial-gradient(1000px 600px at 20% -10%, rgba(255,255,255,.05), transparent 60%),
+        linear-gradient(180deg,#000 0%,#050505 100%);
+      position:relative;overflow:hidden;
+    }
+    .stage::after{
+      content:"";position:absolute;inset:0;
+      background:radial-gradient(800px 520px at 80% 18%, var(--clubGlow), transparent 62%);
+      opacity:.9;pointer-events:none;
+    }
+    .wrap{max-width:1120px;margin:0 auto;position:relative;z-index:2}
+    .topBar{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+    .title{
+      font-family:Impact,Haettenschweiler,'Arial Narrow Bold',sans-serif;
+      font-size:56px;text-transform:uppercase;letter-spacing:1px;line-height:1;
+      position:relative;padding-bottom:10px;margin:0;
+    }
+    .title::after{
+      content:"";position:absolute;left:0;bottom:0;height:6px;width:100%;
+      border-radius:999px;background:linear-gradient(90deg,var(--accent),transparent);
+    }
+    .sub{color:var(--muted);font-size:13px;margin-top:8px;max-width:760px;line-height:1.45}
+    .topPills{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;margin-bottom:14px}
+    .pillRow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .pill{
+      display:inline-flex;align-items:center;gap:8px;padding:10px 12px;border-radius:999px;
+      background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);
+      color:#fff;font-weight:900;letter-spacing:.6px;text-transform:uppercase;
+    }
+    .pill strong{
+      font-family:Impact,Haettenschweiler,'Arial Narrow Bold',sans-serif;
+      font-size:18px;letter-spacing:.8px;font-weight:400;
+    }
+    .glow{box-shadow:0 0 0 1px rgba(255,255,255,.04),0 0 32px var(--clubGlow)}
+    .ctaRow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+    .btn{
+      appearance:none;border:none;outline:none;cursor:pointer;border-radius:16px;padding:13px 16px;
+      font-weight:900;letter-spacing:.7px;text-transform:uppercase;color:#fff;
+      background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);min-height:48px;
+    }
+    .panel{
+      width:100%;background:rgba(17,17,17,.88);border:1px solid rgba(255,255,255,.10);
+      border-radius:18px;padding:14px;position:relative;overflow:hidden;
+    }
+    .panelInner{position:relative;z-index:2}
+    .h2{
+      font-family:Impact,Haettenschweiler,'Arial Narrow Bold',sans-serif;
+      font-size:28px;text-transform:uppercase;letter-spacing:.8px;margin:0;padding-bottom:8px;position:relative;line-height:1;
+    }
+    .h2::after{
+      content:"";position:absolute;left:0;bottom:0;height:4px;width:100%;
+      border-radius:999px;background:linear-gradient(90deg,var(--accent),transparent);
+    }
+    .tiny{color:rgba(255,255,255,.62);font-size:12px;margin-top:10px;line-height:1.45}
+    .formGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+    @media (max-width:620px){.formGrid{grid-template-columns:1fr}}
+    .field{
+      border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.03);
+      border-radius:16px;padding:12px;
+    }
+    .field.full{grid-column:1 / -1}
+    .label{color:rgba(255,255,255,.62);font-size:11px;font-weight:900;letter-spacing:.9px;text-transform:uppercase;margin-bottom:8px}
+    .input{
+      width:100%;border:none;outline:none;background:transparent;color:#fff;
+      font-size:15px;font-weight:700;font-family:Arial,sans-serif;
+    }
+    .teamsWrap{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+    .teamChip{
+      display:inline-flex;align-items:center;gap:8px;padding:10px 12px;border-radius:999px;
+      background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);color:#fff;
+      cursor:pointer;transition:.15s ease;user-select:none;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;
+    }
+    .teamChip.active{
+      border-color:var(--accent);background:rgba(255,255,255,.1);box-shadow:0 0 20px var(--clubGlow);
+    }
+    .teamDot{width:10px;height:10px;border-radius:999px;background:rgba(255,255,255,.28)}
+    .teamChip.active .teamDot{background:var(--accent)}
+    .statusCard{
+      margin-top:14px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.03);
+      border-radius:16px;padding:12px;min-height:58px;display:flex;align-items:center;
+    }
+    .statusText{font-size:14px;line-height:1.45;color:rgba(255,255,255,.92)}
+    .statusText.ok{ color:#dff7ea; }
+    .statusText.err{ color:#ffe2e2; }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="wrap">
+      <div class="topBar">
+        <div>
+          <h1 class="title">Coach Detail</h1>
+          <div class="sub" id="subtitle">Edit coach information. Changes save automatically.</div>
+        </div>
+        <div class="ctaRow">
+          <button class="btn" id="backBtn" type="button">Back</button>
+        </div>
+      </div>
+
+      <div class="topPills">
+        <div class="pillRow">
+          <div class="pill glow"><strong id="clubNamePill">Club</strong></div>
+        </div>
+        <div class="pill glow"><strong>ALL IN ONE</strong></div>
+      </div>
+
+      <div class="panel">
+        <div class="panelInner">
+          <div class="h2">Coach Info</div>
+          <div class="tiny">Edit the fields below. Each change saves automatically to CMS.</div>
+
+          <div class="formGrid">
+            <div class="field">
+              <div class="label">First Name</div>
+              <input class="input" id="firstNameInput" type="text" />
+            </div>
+            <div class="field">
+              <div class="label">Last Name</div>
+              <input class="input" id="lastNameInput" type="text" />
+            </div>
+            <div class="field">
+              <div class="label">Email</div>
+              <input class="input" id="emailInput" type="email" />
+            </div>
+            <div class="field">
+              <div class="label">Phone</div>
+              <input class="input" id="phoneInput" type="text" />
+            </div>
+            <div class="field full">
+              <div class="label">Assigned Teams</div>
+              <div class="teamsWrap" id="teamsWrap"></div>
+            </div>
+          </div>
+
+          <div class="statusCard">
+            <div class="statusText" id="statusText">Waiting for coach data…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $clubNamePill = document.getElementById("clubNamePill");
+    const $subtitle = document.getElementById("subtitle");
+    const $firstNameInput = document.getElementById("firstNameInput");
+    const $lastNameInput = document.getElementById("lastNameInput");
+    const $emailInput = document.getElementById("emailInput");
+    const $phoneInput = document.getElementById("phoneInput");
+    const $teamsWrap = document.getElementById("teamsWrap");
+    const $statusText = document.getElementById("statusText");
+    const $backBtn = document.getElementById("backBtn");
+
+    let state = {
+      clubSlug: "",
+      clubName: "",
+      coachId: "",
+      allTeams: [],
+      selectedTeamIds: [],
+      saveTimer: null
+    };
+
+    function safe(v){ return String(v ?? "").replace(/[<>]/g, ""); }
+    function lower(v){ return String(v || "").trim().toLowerCase(); }
+    function norm(v){ return String(v || "").trim(); }
+
+    function fallbackThemeFromClubSlug(clubSlug){
+      const slug = lower(clubSlug);
+      const map = {
+        mds:{ accent:"#7B2EFF", accent2:"#B266FF", glow:"rgba(123,46,255,.18)" },
+        cherrybrook:{ accent:"#C8102E", accent2:"#FF4B5C", glow:"rgba(200,16,46,.20)" },
+        rumson:{ accent:"#F5F5F5", accent2:"#CFCFCF", glow:"rgba(255,255,255,.16)" },
+        monmouth:{ accent:"#00E5FF", accent2:"#00A3FF", glow:"rgba(0,229,255,.18)" },
+        default:{ accent:"#7B2EFF", accent2:"#B266FF", glow:"rgba(123,46,255,.18)" }
+      };
+      return map[slug] || map.default;
+    }
+
+    function applyTheme(theme, clubSlug){
+      const finalTheme = theme && theme.accent ? theme : fallbackThemeFromClubSlug(clubSlug);
+      const r = document.documentElement.style;
+      r.setProperty("--accent", finalTheme.accent || "#7B2EFF");
+      r.setProperty("--accent2", finalTheme.accent2 || finalTheme.accent || "#B266FF");
+      r.setProperty("--clubGlow", finalTheme.glow || "rgba(123,46,255,.18)");
+    }
+
+    function setStatus(msg, type){
+      $statusText.textContent = String(msg || "");
+      $statusText.classList.remove("ok", "err");
+      if (type === "ok") $statusText.classList.add("ok");
+      if (type === "err") $statusText.classList.add("err");
+    }
+
+    function post(type, payload = {}){
+      try{ window.parent.postMessage({ type, ...payload }, "*"); }catch(_){}
+    }
+
+    function renderTeams(){
+      $teamsWrap.innerHTML = "";
+      (state.allTeams || []).forEach(team => {
+        const id = String(team._id || "");
+        const active = state.selectedTeamIds.includes(id);
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = `teamChip${active ? " active" : ""}`;
+        chip.innerHTML = `<span class="teamDot"></span><span>${safe(team.label || "(Unnamed)")}</span>`;
+        chip.addEventListener("click", () => {
+          if (state.selectedTeamIds.includes(id)) {
+            state.selectedTeamIds = state.selectedTeamIds.filter(x => x !== id);
+          } else {
+            state.selectedTeamIds = [...state.selectedTeamIds, id];
+          }
+          renderTeams();
+          queueSave();
+        });
+        $teamsWrap.appendChild(chip);
+      });
+    }
+
+    function queueSave(){
+      setStatus("Saving...", "");
+      clearTimeout(state.saveTimer);
+      state.saveTimer = setTimeout(() => {
+        post("SAVE_COACH_DETAIL", {
+          clubSlug: state.clubSlug,
+          coachId: state.coachId,
+          firstName: norm($firstNameInput.value),
+          lastName: norm($lastNameInput.value),
+          email: lower($emailInput.value),
+          phone: norm($phoneInput.value),
+          teamIds: state.selectedTeamIds
+        });
+      }, 500);
+    }
+
+    [$firstNameInput, $lastNameInput, $emailInput, $phoneInput].forEach(el => {
+      el.addEventListener("input", queueSave);
+    });
+
+    $backBtn.addEventListener("click", () => {
+      post("BACK_TO_ALL_COACHES", { clubSlug: state.clubSlug });
+    });
+
+    window.addEventListener("message", (ev) => {
+      const data = ev.data;
+      if (!data) return;
+
+      if (data.type === "INIT_COACH_DETAIL_PAGE") {
+        state.clubSlug = safe(data.clubSlug || "");
+        state.clubName = safe(data.clubName || data.clubSlug || "Club");
+        state.coachId = safe(data.coach?._id || "");
+        state.allTeams = Array.isArray(data.allTeams) ? data.allTeams : [];
+        state.selectedTeamIds = Array.isArray(data.coach?.assignedTeamIds) ? data.coach.assignedTeamIds : [];
+
+        applyTheme(data.theme || null, state.clubSlug);
+
+        $clubNamePill.textContent = state.clubName || "Club";
+        $subtitle.textContent = "Edit coach information. Changes save automatically.";
+
+        $firstNameInput.value = data.coach?.firstName || "";
+        $lastNameInput.value = data.coach?.lastName || "";
+        $emailInput.value = data.coach?.email || "";
+        $phoneInput.value = data.coach?.phone || "";
+
+        renderTeams();
+        setStatus("Page ready.", "ok");
+      }
+
+      if (data.type === "COACH_DETAIL_SAVE_STATUS") {
+        setStatus(data.message || "", data.status || "");
+      }
+    });
+
+    try{ window.parent.postMessage({ type:"IFRAME_READY", view:"coachDetailAdmin" }, "*"); }catch(_){}
+  </script>
+</body>
+</html>
